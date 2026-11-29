@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goat Shop Admin</title><meta name="robots" content="noindex">
+<style>
+:root{--bg:#f3f5ef;--card:#fff;--ink:#17211b;--mute:#5d6b62;--g:#2f5d3a;--o:#d29a1f;--line:#dde3d8}
+@media(prefers-color-scheme:dark){:root{--bg:#121a15;--card:#1b261f;--ink:#eef2ea;--mute:#a3b0a7;--g:#7fc08e;--o:#e6b34a;--line:#2c3a31}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:14px;max-width:760px;margin:auto}
+h1,h2,h3{font-family:Georgia,serif;margin:8px 0}input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);margin:3px 0 8px}
+input[type=checkbox]{width:auto}label{font-weight:600;font-size:14px}
+.tabs{display:flex;gap:6px;margin:10px 0}.tabs button,.b{padding:10px 14px;border-radius:8px;border:1px solid var(--g);background:none;color:var(--g);font-weight:600;cursor:pointer}
+.tabs button.on,.b.p{background:var(--g);color:var(--bg)}.b.r{border-color:#b3362c;color:#b3362c}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.card img{height:70px;border-radius:8px;margin-right:6px}.m{color:var(--mute);font-size:14px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.row .b{padding:8px 10px;font-size:14px}
+#msg{background:var(--o);color:#17211b;padding:10px;border-radius:8px;margin:8px 0;display:none}
+a{color:var(--g)}details{margin:10px 0}summary{font-weight:700;cursor:pointer}
+</style></head><body>
+<h1>Goat Shop Admin</h1><div id="msg"></div>
+<div id="login"><label>Email</label><input id="em" type="email"><label>Password</label><input id="pw" type="password"><button class="b p" onclick="login()">Log in</button></div>
+<div id="app" style="display:none"><div class="tabs"><button id="t-goats" onclick="go('goats')">Goats</button><button id="t-orders" onclick="go('orders')">Orders</button><button id="t-packs" onclick="go('packs')">Packages</button><button onclick="out()">Log out</button></div><div id="view"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tzs=n=>"TSh "+Number(n||0).toLocaleString(),n=v=>v===""||v==null?null:+v;
+function msg(t){const m=$("#msg");m.textContent=t;m.style.display=t?"block":"none"}
+async function login(){msg("");const r=await sb.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});if(r.error)return msg("Login failed: "+r.error.message);enter()}
+async function out(){await sb.auth.signOut();location.reload()}
+async function enter(){const r=await sb.from("admins").select("email");if(!r.data||!r.data.length){await sb.auth.signOut();return msg("This account is not an admin.")}
+  $("#login").style.display="none";$("#app").style.display="block";go("goats")}
+function go(t){msg("");["goats","orders","packs"].forEach(x=>$("#t-"+x).classList.toggle("on",x==t));({goats:viewGoats,orders:viewOrders,packs:viewPacks})[t]()}
+function shrink(f){return new Promise(r=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);c.toBlob(r,"image/jpeg",.75)};i.src=URL.createObjectURL(f)})}
+async function viewGoats(){
+  const {data}=await sb.from("goats").select("*").order("created_at",{ascending:false});
+  $("#view").innerHTML=`<details><summary>+ Add a goat</summary><div class="card">
+  <label>Tag number (unique)</label><input id="gt"><label>Name</label><input id="gn"><label>Breed</label><input id="gb">
+  <label>Sex</label><select id="gs"><option>Male</option><option>Female</option></select><label>Birth date</label><input id="gd" type="date">
+  <label>Weight (kg)</label><input id="gw" type="number"><label>Price (TSh)</label><input id="gp" type="number"><label>Offer price (optional)</label><input id="go" type="number">
+  <label>Health notes</label><textarea id="gh" rows="2"></textarea><label>Video link (optional)</label><input id="gv">
+  <label>Photos</label><input id="gf" type="file" accept="image/*" multiple>
+  <label><input id="gc" type="checkbox"> Vaccinated</label> &nbsp; <label><input id="gx" type="checkbox"> Featured</label><br><br>
+  <button class="b p" onclick="saveGoat()">Save goat</button></div></details>
+  ${(data||[]).map(g=>`<div class="card"><b>${esc(g.tag_number)}</b> ${esc(g.name||"")} <span class="m">${esc(g.breed||"")} ${esc(g.sex||"")} ${g.weight_kg||""}kg</span><br>
+  ${(g.photos||[]).slice(0,3).map(u=>`<img src="${esc(u)}">`).join("")}<br><b>${tzs(g.offer_price_tzs||g.price_tzs)}</b> ${g.offer_price_tzs?`<s class="m">${tzs(g.price_tzs)}</s>`:""}
+  <div class="row"><select style="width:auto" onchange="upd('${g.id}',{status:this.value})">${["available","reserved","sold"].map(s=>`<option ${g.status==s?"selected":""}>${s}</option>`).join("")}</select>
+  <button class="b" onclick="offer('${g.id}')">Offer</button><button class="b" onclick="weigh('${g.id}')">Add weight</button>
+  <button class="b" onclick="navigator.clipboard.writeText(location.href.split('admin.html')[0]+'#goat-${esc(g.tag_number)}');msg('Link copied')">Copy link</button>
+  <button class="b r" onclick="del('${g.id}')">Delete</button></div></div>`).join("")||"<p class='m'>No goats yet. Tap + Add a goat.</p>"}`;
+}
+async function saveGoat(){
+  const t=$("#gt").value.trim();if(!t||!$("#gp").value)return msg("Tag number and price are required.");msg("Saving, please wait...");
+  const urls=[],fs=[...$("#gf").files];
+  for(let i=0;i<fs.length;i++){const p=`${t}/${Date.now()}-${i}.jpg`,u=await sb.storage.from("goat-photos").upload(p,await shrink(fs[i]),{contentType:"image/jpeg"});
+    if(u.error)return msg("Photo upload failed: "+u.error.message);urls.push(sb.storage.from("goat-photos").getPublicUrl(p).data.publicUrl)}
+  const r=await sb.from("goats").insert({tag_number:t,name:$("#gn").value,breed:$("#gb").value,sex:$("#gs").value,birth_date:$("#gd").value||null,weight_kg:n($("#gw").value),price_tzs:+$("#gp").value,offer_price_tzs:n($("#go").value),health_notes:$("#gh").value,video_url:$("#gv").value||null,vaccinated:$("#gc").checked,featured:$("#gx").checked,photos:urls});
+  if(r.error)return msg("Error: "+r.error.message);go("goats");msg("Goat saved.")}
+async function upd(id,o){const r=await sb.from("goats").update(o).eq("id",id);msg(r.error?r.error.message:"Updated.")}
+async function offer(id){const v=prompt("Offer price in TSh (leave empty to remove the offer):");if(v===null)return;await upd(id,{offer_price_tzs:n(v)});viewGoats()}
+async function weigh(id){const v=prompt("New weight in kg:");if(!v)return;await sb.from("weight_log").insert({goat_id:id,weight_kg:+v});await upd(id,{weight_kg:+v});viewGoats()}
+async function del(id){if(!confirm("Delete this goat for good?"))return;const r=await sb.from("goats").delete().eq("id",id);if(r.error)msg("Cannot delete (it may be in an order). Mark it as sold instead.");else viewGoats()}
+async function viewOrders(){
+  const {data,error}=await sb.from("orders").select("*,order_items(price_tzs,goats(tag_number,name)),payments(amount_tzs)").order("created_at",{ascending:false});
+  if(error)return msg(error.message);
+  $("#view").innerHTML=(data||[]).map(o=>{const paid=(o.payments||[]).reduce((s,p)=>s+ +p.amount_tzs,0),ph=o.phone.replace(/\D/g,"").replace(/^0/,"255");
+  return `<div class="card"><b>${esc(o.customer_name)}</b> <span class="m">${new Date(o.created_at).toLocaleString()}</span><br>
+  <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> &middot; <a href="https://wa.me/${ph}" target="_blank">WhatsApp</a><br><span class="m">${esc(o.location||"")} &middot; ${esc(o.delivery_method)} ${o.event_date?"&middot; event "+o.event_date:""}</span>
+  <p>${(o.order_items||[]).map(i=>esc(i.goats?.tag_number)+" "+esc(i.goats?.name||"")).join(", ")}</p>${o.note?`<p class="m">Note: ${esc(o.note)}</p>`:""}
+  <b>Total ${tzs(o.total_tzs)}</b> &middot; Paid ${tzs(paid)}
+  <div class="row"><select style="width:auto" onchange="setO('${o.id}',this.value)">${["new","confirmed","paid","delivered","cancelled"].map(s=>`<option ${o.status==s?"selected":""}>${s}</option>`).join("")}</select>
+  <button class="b" onclick="pay('${o.id}',${+o.total_tzs||0},${paid})">Record payment</button></div></div>`}).join("")||"<p class='m'>No orders yet.</p>"}
+async function setO(id,s){const r=await sb.from("orders").update({status:s}).eq("id",id);msg(r.error?r.error.message:"Order updated.")}
+async function pay(id,total,paid){const a=prompt("Amount received (TSh):");if(!a)return;const m=prompt("Method (M-Pesa, Mixx, Airtel, cash) and reference:")||"";
+  const r=await sb.from("payments").insert({order_id:id,amount_tzs:+a,method:m});if(r.error)return msg(r.error.message);
+  if(paid+ +a>=total)await sb.from("orders").update({status:"paid"}).eq("id",id);viewOrders()}
+async function viewPacks(){
+  const {data}=await sb.from("packages").select("*").order("occasion");
+  $("#view").innerHTML=`<details><summary>+ Add a package</summary><div class="card"><label>Occasion (Eid, Wedding, Aqiqah...)</label><input id="po"><label>Title</label><input id="pt">
+  <label>Description</label><textarea id="pd" rows="2"></textarea><label>Extra price (TSh)</label><input id="pe" type="number" value="0">
+  <label><input id="pl" type="checkbox"> Includes delivery</label> &nbsp; <label><input id="pb" type="checkbox"> Includes butchering</label><br><br><button class="b p" onclick="savePack()">Save package</button></div></details>
+  ${(data||[]).map(p=>`<div class="card"><b>${esc(p.title)}</b> <span class="m">${esc(p.occasion||"")}</span><br>${esc(p.description||"")}<br>+${tzs(p.extra_price_tzs)}
+  <div class="row"><button class="b" onclick="togPack('${p.id}',${!p.active})">${p.active?"Hide":"Show"}</button><button class="b r" onclick="delPack('${p.id}')">Delete</button></div></div>`).join("")}`}
+async function savePack(){if(!$("#pt").value)return msg("Title is required.");const r=await sb.from("packages").insert({occasion:$("#po").value,title:$("#pt").value,description:$("#pd").value,extra_price_tzs:+$("#pe").value||0,includes_delivery:$("#pl").checked,includes_butchering:$("#pb").checked});r.error?msg(r.error.message):viewPacks()}
+async function togPack(id,a){await sb.from("packages").update({active:a}).eq("id",id);viewPacks()}
+async function delPack(id){if(confirm("Delete this package?")){await sb.from("packages").delete().eq("id",id);viewPacks()}}
+sb.auth.getSession().then(r=>{if(r.data.session)enter()});
+</script></body></html>
