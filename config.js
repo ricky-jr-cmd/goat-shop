@@ -1,7 +1,6 @@
-// EDIT THESE 4 LINES, nothing else
 window.CFG = {
-  SUPABASE_URL: "PASTE_YOUR_SUPABASE_URL",
-  SUPABASE_KEY: "PASTE_YOUR_ANON_PUBLIC_KEY",
-  WHATSAPP: "255700000000",
-  PAY_INFO: "After we confirm, pay the full amount by mobile money to 07XX XXX XXX (Name)."
+  SUPABASE_URL: "https://doapuclwutpihulevfcc.supabase.co",
+  SUPABASE_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRvYXB1Y2x3dXRwaWh1bGV2ZmNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0NDQzMjMsImV4cCI6MjExMTAyMDMyM30.4hNJrmLcAw-iM9zYvU64kSMEFfNJgiNI6l1LB34ibaA",
+  WHATSAPP: "255776927072",
+  PAY_INFO: "After we confirm, pay the full amount by mobile money to 0776 927 072 (ALFRED)."
 };
