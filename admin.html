@@ -15,9 +15,15 @@ input[type=checkbox]{width:auto}label{font-weight:600;font-size:14px}
 .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.row .b{padding:8px 10px;font-size:14px}
 #msg{background:var(--o);color:#17211b;padding:10px;border-radius:8px;margin:8px 0;display:none}
 a{color:var(--g)}details{margin:10px 0}summary{font-weight:700;cursor:pointer}
-</style></head><body>
-<h1>Goat Shop Admin</h1><div id="msg"></div>
-<div id="login"><label>Email</label><input id="em" type="email"><label>Password</label><input id="pw" type="password"><button class="b p" onclick="login()">Log in</button></div>
+body.auth{max-width:none;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;color:#f3f5ef;background:radial-gradient(circle at 18% 12%,#d29a1f 0,transparent 36%),radial-gradient(circle at 88% 88%,#7fc08e 0,transparent 42%),linear-gradient(160deg,#1f4129,#2f5d3a 55%,#17211b)}
+body.auth #top{display:none}body.auth #msg{position:fixed;top:14px;left:14px;right:14px;z-index:9}
+.glass{width:100%;max-width:380px;padding:28px 22px;border-radius:22px;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(255,255,255,.35);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.glass h1{text-align:center;color:#f3f5ef;font-size:32px;margin:0 0 4px}.glass label{color:#f3f5ef}
+.glass input{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff}.glass input:focus{outline:2px solid #d29a1f}
+.glass .b.p{width:100%;background:#d29a1f;color:#17211b;border-color:#d29a1f;margin-top:6px}
+</style></head><body class="auth">
+<h1 id="top">Goat Shop Admin</h1><div id="msg"></div>
+<div id="login" class="glass"><h1>Goat Shop</h1><p style="text-align:center;margin:0 0 14px;opacity:.85">Admin sign in</p><label>Email</label><input id="em" type="email"><label>Password</label><input id="pw" type="password"><button class="b p" onclick="login()">Log in</button></div>
 <div id="app" style="display:none"><div class="tabs"><button id="t-goats" onclick="go('goats')">Goats</button><button id="t-orders" onclick="go('orders')">Orders</button><button id="t-packs" onclick="go('packs')">Packages</button><button onclick="out()">Log out</button></div><div id="view"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -29,7 +35,7 @@ function msg(t){const m=$("#msg");m.textContent=t;m.style.display=t?"block":"non
 async function login(){msg("");const r=await sb.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});if(r.error)return msg("Login failed: "+r.error.message);enter()}
 async function out(){await sb.auth.signOut();location.reload()}
 async function enter(){const r=await sb.from("admins").select("email");if(!r.data||!r.data.length){await sb.auth.signOut();return msg("This account is not an admin.")}
-  $("#login").style.display="none";$("#app").style.display="block";go("goats")}
+  $("#login").style.display="none";document.body.classList.remove("auth");$("#app").style.display="block";go("goats")}
 function go(t){msg("");["goats","orders","packs"].forEach(x=>$("#t-"+x).classList.toggle("on",x==t));({goats:viewGoats,orders:viewOrders,packs:viewPacks})[t]()}
 function shrink(f){return new Promise(r=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);c.toBlob(r,"image/jpeg",.75)};i.src=URL.createObjectURL(f)})}
 async function viewGoats(){
