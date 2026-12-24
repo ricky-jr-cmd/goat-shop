@@ -2,13 +2,12 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Goat Shop</title>
+<title>Alfred Livestock Enterprises</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg">
-<meta name="theme-color" content="#2f5d3a">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0b0b0b">
 <style>
-:root{--bg:#f3f5ef;--card:#fff;--ink:#17211b;--mute:#5d6b62;--g:#2f5d3a;--o:#d29a1f;--line:#dde3d8}
-@media(prefers-color-scheme:dark){:root{--bg:#121a15;--card:#1b261f;--ink:#eef2ea;--mute:#a3b0a7;--g:#7fc08e;--o:#e6b34a;--line:#2c3a31}}
+:root{--bg:#0b0b0b;--card:#151515;--ink:#f5efe0;--mute:#a79f8a;--g:#e0b04a;--o:#e0b04a;--line:#2b2619}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding-bottom:80px}
 h1,h2,h3{font-family:Georgia,serif;margin:0}
 header{padding:20px 16px 8px}header h1{font-size:30px;line-height:1.1}header p{margin:6px 0 0;color:var(--mute)}
@@ -36,12 +35,40 @@ select,input,textarea{width:100%;padding:11px;border:1px solid var(--line);borde
 table{width:100%;border-collapse:collapse;margin:12px 0}td{padding:7px 0;border-bottom:1px solid var(--line)}td:first-child{color:var(--mute);width:42%}
 .note{background:var(--card);border-left:4px solid var(--o);padding:10px 12px;border-radius:6px;margin:12px 0}
 #toast{position:fixed;top:12px;left:12px;right:12px;background:var(--ink);color:var(--bg);padding:12px;border-radius:8px;z-index:20;display:none}
+
+.top{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:10px 16px;background:#0b0b0bee;border-bottom:1px solid var(--line)}
+.top img{width:44px;height:44px;border-radius:50%}.brand b{display:block;color:var(--g);font:700 18px Georgia,serif;letter-spacing:1px;line-height:1.1}.brand span{font-size:11px;letter-spacing:.5px}
+.top nav{margin-left:auto;display:none;gap:16px;align-items:center}.top nav a{color:var(--ink);text-decoration:none;font-size:14px}
+.gold{display:inline-block;background:var(--g);color:#0b0b0b!important;font-weight:700;padding:10px 18px;border-radius:8px;text-decoration:none;border:0}
+.wa{display:inline-block;border:1px solid var(--g);color:var(--g);font-weight:600;padding:10px 18px;border-radius:8px;text-decoration:none}
+.hero{padding:44px 16px 36px;background:linear-gradient(90deg,rgba(11,11,11,.93),rgba(11,11,11,.4)),url(hero.jpg) center/cover,#151515}
+.hero h1{font-size:36px;line-height:1.1;color:var(--ink);max-width:520px}.hero p{color:var(--ink);margin:10px 0 18px}.hero .row{flex-wrap:wrap;margin:0}
+.trust{display:flex;flex-wrap:wrap;justify-content:space-around;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);font-size:14px}.trust span:before{content:"\2713";color:var(--g);font-weight:700;margin-right:6px}
+.sec{padding:22px 16px 6px}.sec h2{color:var(--g);font-size:24px}.sec p{color:var(--mute)}
+#gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:0 16px}#gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+footer{padding:22px 16px 90px;color:var(--mute);border-top:1px solid var(--line);margin-top:24px;font-size:14px}
+.bn{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;background:#0b0b0b;border-top:1px solid var(--g)}.bn a{flex:1;text-align:center;padding:10px 4px;color:var(--ink);text-decoration:none;font-size:12px}.bn a b{display:block;color:var(--g);font-size:18px}
+#cartbar{bottom:64px!important}
+@media(min-width:760px){.top nav{display:flex}.bn{display:none}.hero{padding:70px 40px}.hero h1{font-size:48px}#cartbar{bottom:12px!important}}
+.bar select{flex:1;min-width:0;font-size:14px;padding:10px 6px}
+.lang{margin-left:auto;display:flex;gap:4px}.lang button{padding:5px 9px;border:1px solid var(--g);background:none;color:var(--g);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer}.lang button.on{background:var(--g);color:#0b0b0b}
+@media(min-width:760px){.lang{margin-left:12px}}
 </style></head><body>
-<header><h1>Goat Shop</h1><p>Healthy goats with full records. Order anytime.</p></header>
+<div class="top" id="top"><img src="icon-192.png" alt=""><div class="brand"><b>ALFRED</b><span>LIVESTOCK ENTERPRISES</span></div>
+<nav><a href="#top" data-i="home"></a><a href="#goats" data-i="goats"></a><a href="#about" data-i="about"></a><a href="#gal" data-i="gal"></a><a href="#contact" data-i="contact"></a><a class="gold" href="#goats" data-i="order"></a></nav><div class="lang"><button data-l="sw" onclick="setLang('sw')">SW</button><button data-l="en" onclick="setLang('en')">EN</button></div></div>
+<div class="hero"><h1 data-i="hero1"></h1><p data-i="hero2"></p>
+<div class="row"><a class="gold" href="#goats" data-i="shop"></a><a class="wa wal" href="#" target="_blank" rel="noopener" data-i="wa"></a></div></div>
+<div class="trust"><span data-i="trust1"></span><span data-i="trust2"></span><span data-i="trust3"></span></div>
+<div class="sec" id="goats"><h2 data-i="ourgoats"></h2></div>
 <div class="bar"><select id="fb"><option value="">All breeds</option></select>
-<select id="fs"><option value="">Male or female</option><option>Male</option><option>Female</option></select>
-<select id="fp"><option value="">Any price</option><option value="150000">Up to 150,000</option><option value="300000">Up to 300,000</option><option value="600000">Up to 600,000</option></select></div>
+<select id="fs"><option value="" data-i="anysex"></option><option value="Male" data-i="male"></option><option value="Female" data-i="female"></option></select>
+<select id="fp"><option value="" data-i="anyp"></option><option value="150000" data-n="150,000"></option><option value="300000" data-n="300,000"></option><option value="600000" data-n="600,000"></option></select></div>
 <div id="grid"></div>
+<div class="sec" id="about"><h2 data-i="about"></h2><p data-i="abouttxt"></p></div>
+<div class="sec"><h2 data-i="gal"></h2></div><div id="gal"></div>
+<div class="sec" id="contact"><h2 data-i="contact"></h2><p>Dodoma, Tanzania</p><a class="wa wal" href="#" target="_blank" rel="noopener" data-i="wa"></a></div>
+<footer data-i="foot"></footer>
+<div class="bn"><a href="#top"><b>&#8962;</b><span data-i="home"></span></a><a href="#goats"><b>&#9776;</b><span data-i="bgoats"></span></a><a href="#" onclick="openOrder();return false"><b id="bcount">&#9998;</b><span data-i="myorder"></span></a><a href="#contact"><b>&#9742;</b><span data-i="contact"></span></a></div>
 <div id="cartbar"><button class="btn" id="cartbtn"></button></div>
 <div class="sheet" id="pass"></div>
 <div class="sheet" id="ord"></div>
@@ -52,57 +79,61 @@ table{width:100%;border-collapse:collapse;margin:12px 0}td{padding:7px 0;border-
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tzs=n=>"TSh "+Number(n).toLocaleString(),pr=g=>g.offer_price_tzs||g.price_tzs;
+const I={"sw": {"home": "Nyumbani", "goats": "Mbuzi Wetu", "about": "Kuhusu Sisi", "gal": "Picha", "contact": "Wasiliana", "order": "Agiza Sasa", "hero1": "Mbuzi Bora kwa Biashara na Shamba", "hero2": "Wenye afya &bull; Imara &bull; Bei nafuu", "shop": "Nunua Sasa &rarr;", "wa": "Ongea nasi WhatsApp", "trust1": "Biashara ya Uaminifu", "trust2": "Usafirishaji Tanzania nzima", "trust3": "Huduma saa 24", "ourgoats": "Mbuzi Wetu", "abouttxt": "Alfred Livestock Enterprises. Mbuzi bora, huduma ya uaminifu, mifugo bora zaidi. Kila mbuzi ana pasipoti yenye taarifa za afya, uzito na picha.", "foot": "Alfred Livestock Enterprises &middot; Mbuzi Bora. Huduma ya Uaminifu. Mifugo Bora Zaidi.", "bgoats": "Mbuzi", "myorder": "Oda yangu", "allb": "Mifugo yote", "anysex": "Dume au jike", "male": "Dume", "female": "Jike", "anyp": "Bei yoyote", "upto": "Hadi", "nocon": "Hakuna mtandao na hakuna data iliyohifadhiwa.", "nomatch": "Hakuna mbuzi anayelingana. Jaribu kichujio kingine.", "passport": "Pasipoti", "add": "Ongeza kwenye oda", "added": "Imeongezwa", "review": "Kagua oda", "ptitle": "Pasipoti ya mbuzi", "video": "Tazama video ya mbuzi huyu", "breed": "Aina", "sex": "Jinsia", "age": "Umri", "months": "miezi", "weight": "Uzito", "vacc": "Amechanjwa", "yes": "Ndiyo", "no": "Hapana", "health": "Maelezo ya afya", "price": "Bei", "whist": "Historia ya uzito", "share": "Shiriki", "yourorder": "Oda yako", "remove": "ondoa", "pkg": "Kifurushi cha tukio (si lazima)", "nopkg": "Bila kifurushi", "evdate": "Tarehe ya tukio (si lazima)", "yname": "Jina lako", "phone": "Namba ya simu", "loc": "Mahali ulipo", "deliv": "Upokeaji", "pickup": "Nitachukua mwenyewe", "deliver": "Nipelekewe", "note": "Ujumbe (si lazima)", "total": "Jumla", "payfull": "Malipo: kamili.", "place": "Tuma oda", "errfill": "Chagua mbuzi, andika jina lako na namba sahihi ya simu.", "queued": "Oda imehifadhiwa kwenye simu yako. Itatumwa ukipata mtandao.", "received": "Oda imepokelewa. Tutawasiliana nawe hivi karibuni.", "st_available": "Inapatikana", "st_reserved": "Amehifadhiwa", "st_sold": "Ameuzwa"}, "en": {"home": "Home", "goats": "Our Goats", "about": "About Us", "gal": "Gallery", "contact": "Contact", "order": "Order Now", "hero1": "Premium Goats for Your Business and Farm", "hero2": "Healthy &bull; Strong &bull; Affordable", "shop": "Shop Now &rarr;", "wa": "Chat on WhatsApp", "trust1": "Trusted Business", "trust2": "Nationwide Delivery (Tanzania)", "trust3": "24/7 Support", "ourgoats": "Our Goats", "abouttxt": "Alfred Livestock Enterprises. Quality goats, trusted service, better livestock. Every goat has a passport with its health records, weight history and photos.", "foot": "Alfred Livestock Enterprises &middot; Quality Goats. Trusted Service. Better Livestock.", "bgoats": "Goats", "myorder": "My order", "allb": "All breeds", "anysex": "Male or female", "male": "Male", "female": "Female", "anyp": "Any price", "upto": "Up to", "nocon": "No connection and nothing saved yet.", "nomatch": "No goats match. Try another filter.", "passport": "Passport", "add": "Add to order", "added": "Added", "review": "Review order", "ptitle": "Goat passport", "video": "Watch video of this goat", "breed": "Breed", "sex": "Sex", "age": "Age", "months": "months", "weight": "Weight", "vacc": "Vaccinated", "yes": "Yes", "no": "No", "health": "Health notes", "price": "Price", "whist": "Weight history", "share": "Share", "yourorder": "Your order", "remove": "remove", "pkg": "Occasion package (optional)", "nopkg": "No package", "evdate": "Event date (optional)", "yname": "Your name", "phone": "Phone number", "loc": "Location", "deliv": "Delivery", "pickup": "I will pick up", "deliver": "Deliver to me", "note": "Note (optional)", "total": "Total", "payfull": "Payment: full payment.", "place": "Place order", "errfill": "Add a goat, your name and a valid phone number.", "queued": "Order saved on your phone. It will send when you are online.", "received": "Order received. We will contact you soon.", "st_available": "Available", "st_reserved": "Reserved", "st_sold": "Sold"}};let L=localStorage.lang||"sw";const tr=k=>(I[L]&&I[L][k])||I.en[k]||k,sexT=x=>x=="Male"?tr("male"):x=="Female"?tr("female"):(x||"-");
 let goats=[],pkgs=[],cart=JSON.parse(localStorage.cart||"[]");
 function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",4500)}
 async function load(){
   try{const [a,b]=await Promise.all([sb.from("goats").select("*").neq("status","sold").order("featured",{ascending:false}),sb.from("packages").select("*")]);
     if(a.error)throw a.error;goats=a.data;pkgs=b.data||[];localStorage.cache=JSON.stringify({goats,pkgs})}
-  catch(e){const c=JSON.parse(localStorage.cache||"{}");goats=c.goats||[];pkgs=c.pkgs||[];if(!goats.length)toast("No connection and nothing saved yet.")}
-  $("#fb").innerHTML='<option value="">All breeds</option>'+[...new Set(goats.map(g=>g.breed).filter(Boolean))].map(b=>`<option>${esc(b)}</option>`).join("");
-  render();if(location.hash.startsWith("#goat-"))openPass(location.hash.slice(6));
+  catch(e){const c=JSON.parse(localStorage.cache||"{}");goats=c.goats||[];pkgs=c.pkgs||[];if(!goats.length)toast(tr("nocon"))}
+  breeds();
+  render();gal();if(location.hash.startsWith("#goat-"))openPass(location.hash.slice(6));
 }
+function breeds(){const c=$("#fb").value;$("#fb").innerHTML=`<option value="">${tr("allb")}</option>`+[...new Set(goats.map(g=>g.breed).filter(Boolean))].map(b=>`<option>${esc(b)}</option>`).join("");$("#fb").value=c}
+function applyLang(){document.documentElement.lang=L;document.querySelectorAll("[data-i]").forEach(e=>e.innerHTML=tr(e.dataset.i));document.querySelectorAll("[data-n]").forEach(e=>e.textContent=tr("upto")+" "+e.dataset.n);document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l==L));breeds();render()}
+function setLang(l){L=l;localStorage.lang=l;applyLang()}
 function render(){
   const b=$("#fb").value,s=$("#fs").value,p=+$("#fp").value;
   const l=goats.filter(g=>(!b||g.breed==b)&&(!s||g.sex==s)&&(!p||pr(g)<=p));
-  $("#grid").innerHTML=l.map(g=>`<div class="card"><div class="img" style="background-image:url('${esc((g.photos||[])[0]||"icon.svg")}')"><span class="tag">${esc(g.tag_number)}</span>${g.status!="available"?`<span class="st">${esc(g.status)}</span>`:""}</div>
-  <div class="body"><h3>${esc(g.name||g.breed||"Goat")}</h3><div class="meta">${esc([g.breed,g.sex,g.weight_kg&&g.weight_kg+" kg"].filter(Boolean).join(", "))}</div>
+  $("#grid").innerHTML=l.map(g=>`<div class="card"><div class="img" style="background-image:url('${esc((g.photos||[])[0]||"icon.svg")}')"><span class="tag">${esc(g.tag_number)}</span>${g.status!="available"?`<span class="st">${esc(tr("st_"+g.status))}</span>`:""}</div>
+  <div class="body"><h3>${esc(g.name||g.breed||"Goat")}</h3><div class="meta">${esc([g.breed,sexT(g.sex),g.weight_kg&&g.weight_kg+" kg"].filter(Boolean).join(", "))}</div>
   <div class="pr">${tzs(pr(g))}${g.offer_price_tzs?`<s>${tzs(g.price_tzs)}</s>`:""}</div>
-  <div class="row"><button class="btn" onclick="openPass('${esc(g.tag_number)}')">Passport</button><button class="btn p" ${g.status!="available"?"disabled":""} onclick="add('${g.id}')">${cart.includes(g.id)?"Added":"Add to order"}</button></div></div></div>`).join("")||"<p style='padding:16px'>No goats match. Try another filter.</p>";
+  <div class="row"><button class="btn" onclick="openPass('${esc(g.tag_number)}')">${tr("passport")}</button><button class="btn p" ${g.status!="available"?"disabled":""} onclick="add('${g.id}')">${cart.includes(g.id)?tr("added"):tr("add")}</button></div></div></div>`).join("")||"<p style='padding:16px'>"+tr("nomatch")+"</p>";
   localStorage.cart=JSON.stringify(cart);const cb=$("#cartbar");cb.style.display=cart.length?"block":"none";
-  $("#cartbtn").textContent=`Review order (${cart.length})`;$("#cartbtn").onclick=openOrder;
+  $("#cartbtn").textContent=`${tr("review")} (${cart.length})`;$("#cartbtn").onclick=openOrder;$("#bcount").textContent=cart.length?cart.length:"\u270E";
 }
 ["#fb","#fs","#fp"].forEach(i=>$(i).onchange=render);
 function add(id){if(!cart.includes(id))cart.push(id);render()}
 async function openPass(tag){
   const g=goats.find(x=>x.tag_number==tag);if(!g)return;location.hash="goat-"+tag;
   let w=[];try{const r=await sb.from("weight_log").select("*").eq("goat_id",g.id).order("recorded_on");w=r.data||[]}catch(e){}
-  const age=g.birth_date?Math.max(0,Math.floor((Date.now()-new Date(g.birth_date))/2629800000))+" months":"-";
-  $("#pass").innerHTML=`<button class="close" onclick="closeS('pass')">×</button><h2>Goat passport ${esc(g.tag_number)}</h2>
+  const age=g.birth_date?Math.max(0,Math.floor((Date.now()-new Date(g.birth_date))/2629800000))+" "+tr("months"):"-";
+  $("#pass").innerHTML=`<button class="close" onclick="closeS('pass')">×</button><h2>${tr("ptitle")} ${esc(g.tag_number)}</h2>
   <div class="pics">${(g.photos||[]).map(u=>`<img src="${esc(u)}" alt="">`).join("")}</div>
-  ${g.video_url?`<p><a href="${esc(g.video_url)}" target="_blank" rel="noopener">Watch video of this goat</a></p>`:""}
-  <table><tr><td>Breed</td><td>${esc(g.breed||"-")}</td></tr><tr><td>Sex</td><td>${esc(g.sex||"-")}</td></tr><tr><td>Age</td><td>${age}</td></tr>
-  <tr><td>Weight</td><td>${g.weight_kg?g.weight_kg+" kg":"-"}</td></tr><tr><td>Vaccinated</td><td>${g.vaccinated?"Yes":"No"}</td></tr>
-  <tr><td>Health notes</td><td>${esc(g.health_notes||"-")}</td></tr><tr><td>Price</td><td><b>${tzs(pr(g))}</b></td></tr></table>
-  ${w.length?`<h3>Weight history</h3><table>${w.map(x=>`<tr><td>${x.recorded_on}</td><td>${x.weight_kg} kg</td></tr>`).join("")}</table>`:""}
-  <div class="row"><button class="btn" onclick="share('${esc(g.tag_number)}')">Share</button><button class="btn p" ${g.status!="available"?"disabled":""} onclick="add('${g.id}');closeS('pass')">Add to order</button></div>`;
+  ${g.video_url?`<p><a href="${esc(g.video_url)}" target="_blank" rel="noopener">${tr("video")}</a></p>`:""}
+  <table><tr><td>${tr("breed")}</td><td>${esc(g.breed||"-")}</td></tr><tr><td>${tr("sex")}</td><td>${esc(sexT(g.sex))}</td></tr><tr><td>${tr("age")}</td><td>${age}</td></tr>
+  <tr><td>${tr("weight")}</td><td>${g.weight_kg?g.weight_kg+" kg":"-"}</td></tr><tr><td>${tr("vacc")}</td><td>${g.vaccinated?tr("yes"):tr("no")}</td></tr>
+  <tr><td>${tr("health")}</td><td>${esc(g.health_notes||"-")}</td></tr><tr><td>${tr("price")}</td><td><b>${tzs(pr(g))}</b></td></tr></table>
+  ${w.length?`<h3>${tr("whist")}</h3><table>${w.map(x=>`<tr><td>${x.recorded_on}</td><td>${x.weight_kg} kg</td></tr>`).join("")}</table>`:""}
+  <div class="row"><button class="btn" onclick="share('${esc(g.tag_number)}')">${tr("share")}</button><button class="btn p" ${g.status!="available"?"disabled":""} onclick="add('${g.id}');closeS('pass')">${tr("add")}</button></div>`;
   $("#pass").classList.add("on");
 }
 function share(t){const u=location.origin+location.pathname+"#goat-"+t;navigator.share?navigator.share({title:"Goat "+t,url:u}):open("https://wa.me/?text="+encodeURIComponent(u))}
 function closeS(i){$("#"+i).classList.remove("on");if(i=="pass")history.replaceState(0,"",location.pathname)}
 function total(){const p=pkgs.find(x=>x.id==$("#pk")?.value);return cart.reduce((s,id)=>s+pr(goats.find(g=>g.id==id)||{price_tzs:0}),0)+(p?+p.extra_price_tzs:0)}
 function openOrder(){
-  $("#ord").innerHTML=`<button class="close" onclick="closeS('ord')">×</button><h2>Your order</h2>
-  ${cart.map(id=>{const g=goats.find(x=>x.id==id);return g?`<p>${esc(g.tag_number)} ${esc(g.name||g.breed||"")}: <b>${tzs(pr(g))}</b> <a href="#" onclick="cart=cart.filter(c=>c!='${id}');render();openOrder();return false">remove</a></p>`:""}).join("")}
-  <label>Occasion package (optional)</label><select id="pk" onchange="$('#tot').textContent=tzs(total())"><option value="">No package</option>${pkgs.map(p=>`<option value="${p.id}">${esc(p.title)} (+${tzs(p.extra_price_tzs)})</option>`).join("")}</select>
-  <label>Event date (optional)</label><input type="date" id="ed"><label>Your name</label><input id="nm"><label>Phone number</label><input id="ph" type="tel" placeholder="07XX XXX XXX">
-  <label>Location</label><input id="lc"><label>Delivery</label><select id="dm"><option value="pickup">I will pick up</option><option value="delivery">Deliver to me</option></select>
-  <label>Note (optional)</label><textarea id="nt" rows="2"></textarea>
-  <div class="note"><b>Total: <span id="tot">${tzs(total())}</span></b><br>Payment: full payment.<br>${esc(CFG.PAY_INFO)}</div>
-  <button class="btn p" style="width:100%;padding:14px" onclick="submitOrder()">Place order</button>`;
+  $("#ord").innerHTML=`<button class="close" onclick="closeS('ord')">×</button><h2>${tr("yourorder")}</h2>
+  ${cart.map(id=>{const g=goats.find(x=>x.id==id);return g?`<p>${esc(g.tag_number)} ${esc(g.name||g.breed||"")}: <b>${tzs(pr(g))}</b> <a href="#" onclick="cart=cart.filter(c=>c!='${id}');render();openOrder();return false">${tr("remove")}</a></p>`:""}).join("")}
+  <label>${tr("pkg")}</label><select id="pk" onchange="$('#tot').textContent=tzs(total())"><option value="">${tr("nopkg")}</option>${pkgs.map(p=>`<option value="${p.id}">${esc(p.title)} (+${tzs(p.extra_price_tzs)})</option>`).join("")}</select>
+  <label>${tr("evdate")}</label><input type="date" id="ed"><label>${tr("yname")}</label><input id="nm"><label>${tr("phone")}</label><input id="ph" type="tel" placeholder="07XX XXX XXX">
+  <label>${tr("loc")}</label><input id="lc"><label>${tr("deliv")}</label><select id="dm"><option value="pickup">${tr("pickup")}</option><option value="delivery">${tr("deliver")}</option></select>
+  <label>${tr("note")}</label><textarea id="nt" rows="2"></textarea>
+  <div class="note"><b>${tr("total")}: <span id="tot">${tzs(total())}</span></b><br>${tr("payfull")}<br>${esc(L=="sw"&&CFG.PAY_INFO_SW?CFG.PAY_INFO_SW:CFG.PAY_INFO)}</div>
+  <button class="btn p" style="width:100%;padding:14px" onclick="submitOrder()">${tr("place")}</button>`;
   $("#ord").classList.add("on");
 }
 async function submitOrder(){
-  const v=i=>$("#"+i).value.trim();if(!cart.length||!v("nm")||v("ph").length<9)return toast("Add a goat, your name and a valid phone number.");
+  const v=i=>$("#"+i).value.trim();if(!cart.length||!v("nm")||v("ph").length<9)return toast(tr("errfill"));
   const id=crypto.randomUUID(),items=cart.map(g=>({order_id:id,goat_id:g,price_tzs:pr(goats.find(x=>x.id==g))}));
   const o={id,customer_name:v("nm"),phone:v("ph"),location:v("lc"),delivery_method:v("dm"),package_id:v("pk")||null,event_date:v("ed")||null,payment_plan:"full",total_tzs:total(),note:v("nt")};
   const q=JSON.parse(localStorage.queue||"[]");q.push({o,items});localStorage.queue=JSON.stringify(q);
@@ -112,9 +143,12 @@ async function flush(){
   let q=JSON.parse(localStorage.queue||"[]");if(!q.length)return;const left=[];
   for(const x of q){try{const a=await sb.from("orders").insert(x.o);if(a.error)throw a.error;const b=await sb.from("order_items").insert(x.items);if(b.error)throw b.error}catch(e){left.push(x)}}
   localStorage.queue=JSON.stringify(left);
-  toast(left.length?"Order saved on your phone. It will send when you are online.":"Order received. We will contact you soon.");
+  toast(left.length?tr("queued"):tr("received"));
 }
 addEventListener("online",flush);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+function gal(){$("#gal").innerHTML=goats.flatMap(g=>g.photos||[]).slice(0,12).map(u=>`<img loading="lazy" src="${esc(u)}" alt="">`).join("")}
+document.querySelectorAll(".wal").forEach(a=>a.href="https://wa.me/"+CFG.WHATSAPP);
+applyLang();
 load().then(flush);
 </script></body></html>
