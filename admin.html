@@ -16,7 +16,7 @@ input[type=checkbox]{width:auto}label{font-weight:600;font-size:14px}.m{color:va
 .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.row select{width:auto;margin:0}
 .bars{display:flex;align-items:flex-end;gap:8px;height:110px}.bars div{flex:1;text-align:center;font-size:11px;color:var(--mute)}.bars i{display:block;background:var(--g);border-radius:4px 4px 0 0;min-height:2px}
 table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{color:var(--g)}
-#msg{background:var(--g);color:#0b0b0b;padding:10px;border-radius:8px;margin:8px 0;display:none}
+#msg{position:fixed;top:10px;left:10px;right:10px;z-index:99;background:var(--g);color:#0b0b0b;padding:12px;border-radius:8px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 a{color:var(--g)}details{margin:10px 0}summary{font-weight:700;cursor:pointer;color:var(--g)}
 #bg{display:none}body.auth #bg{display:block;position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 body.auth{max-width:none;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 18% 12%,#8a6a1f 0,transparent 38%),linear-gradient(160deg,#1a1608,#0b0b0b 70%)}
@@ -120,7 +120,7 @@ bellt|oda mpya|new orders`;
 const I={sw:{},en:{}};D.split("\n").forEach(l=>{const[k,a,b]=l.split("|");I.sw[k]=a;I.en[k]=b});
 let L=localStorage.lang||"sw",tab="dash";const tr=k=>I[L][k]||k,tzs=n=>"TSh "+Number(n||0).toLocaleString(),n=v=>v===""||v==null?null:+v;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function msg(t){const m=$("#msg");m.textContent=t;m.style.display=t?"block":"none"}
+function msg(t){const m=$("#msg");m.textContent=t;m.style.display=t?"block":"none";clearTimeout(window._mt);if(t)window._mt=setTimeout(()=>m.style.display="none",10000)}
 function setL(l){L=l;localStorage.lang=l;lang()}
 function lang(){document.documentElement.lang=L;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=tr(e.dataset.i));document.querySelectorAll(".lang [data-l]").forEach(b=>b.classList.toggle("on",b.dataset.l==L));if($("#app").style.display!="none")go(tab)}
 function tog(){const i=$("#pw"),h=i.type=="password";i.type=h?"text":"password";$("#slash").style.display=h?"block":"none"}
@@ -155,8 +155,9 @@ async function vGoats(){
   <div class="row"><select onchange="upd('${g.id}',{status:this.value})">${["available","reserved","sold"].map(s=>`<option value="${s}" ${g.status==s?"selected":""}>${tr("s_"+s)}</option>`).join("")}</select>
   <button class="b" onclick="offer('${g.id}')">${tr("offerb")}</button><button class="b" onclick="weigh('${g.id}')">${tr("weightb")}</button>
   <button class="b" onclick="navigator.clipboard.writeText(location.href.split('admin.html')[0]+'#goat-${esc(g.tag_number)}');msg(tr('copied'))">${tr("link")}</button><button class="b r" onclick="del('${g.id}')">${tr("del")}</button></div></div>`).join("")||`<p class="m">${tr("nogoats")}</p>`}`}
-function shrink(f){return new Promise(r=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);c.toBlob(r,"image/jpeg",.75)};i.src=URL.createObjectURL(f)})}
-async function saveGoat(){
+function shrink(f){return new Promise(r=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);c.toBlob(r,"image/jpeg",.75)};i.onerror=()=>r(f);i.src=URL.createObjectURL(f)})}
+async function saveGoat(){try{await saveGoat2()}catch(e){msg("Error: "+(e.message||e))}}
+async function saveGoat2(){
   const t=$("#gt").value.trim();if(!t||!$("#gp").value)return msg(tr("need"));msg(tr("saving"));const urls=[],fs=[...$("#gf").files];
   for(let i=0;i<fs.length;i++){const p=`${t}/${Date.now()}-${i}.jpg`,u=await sb.storage.from("goat-photos").upload(p,await shrink(fs[i]),{contentType:"image/jpeg"});if(u.error)return msg(u.error.message);urls.push(sb.storage.from("goat-photos").getPublicUrl(p).data.publicUrl)}
   const r=await sb.from("goats").insert({tag_number:t,name:$("#gn").value,breed:$("#gb").value,sex:$("#gs").value,birth_date:$("#gd").value||null,weight_kg:n($("#gw").value),price_tzs:+$("#gp").value,offer_price_tzs:n($("#go").value),health_notes:$("#gh").value,video_url:$("#gv").value||null,vaccinated:$("#gc").checked,featured:$("#gx").checked,photos:urls});
