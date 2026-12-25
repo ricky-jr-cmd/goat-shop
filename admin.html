@@ -127,7 +127,7 @@ function tog(){const i=$("#pw"),h=i.type=="password";i.type=h?"text":"password";
 $("#pw").addEventListener("keydown",e=>{if(e.key=="Enter")login()});
 async function login(){msg("");const r=await sb.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});if(r.error)return msg(tr("loginfail")+r.error.message);enter()}
 async function out(){await sb.auth.signOut();location.reload()}
-async function enter(){const r=await sb.from("admins").select("email");if(!r.data||!r.data.length){await sb.auth.signOut();return msg(tr("notadmin"))}
+async function enter(){const u=(await sb.auth.getUser()).data.user,r=await sb.from("admins").select("email");if(r.error||!r.data||!r.data.length){const x=await sb.rpc("is_admin");if(x.data!==true){const d=(r.error?r.error.message:"rows 0")+" | rpc: "+(x.error?x.error.message:x.data)+" | "+(u?u.email:"no user");await sb.auth.signOut();return msg(tr("notadmin")+" ["+d+"]")}}
   $("#login").style.display="none";document.body.classList.remove("auth");$("#app").style.display="block";go("dash")}
 async function bell(){const r=await sb.from("orders").select("id",{count:"exact",head:true}).eq("status","new");const c=r.count||0,b=$("#bell");b.style.display=c?"inline-block":"none";b.textContent=c+" "+tr("bellt")}
 function go(t){tab=t;msg("");const T=[["dash","t_dash"],["goats","t_goats"],["orders","t_orders"],["cust","t_cust"],["packs","t_packs"],["rep","t_rep"]];
