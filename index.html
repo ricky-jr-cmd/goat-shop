@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Alfred Livestock Enterprises</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0b0b">
 <style>
 :root{--bg:#0b0b0b;--card:#151515;--ink:#f5efe0;--mute:#a79f8a;--g:#e0b04a;--o:#e0b04a;--line:#2b2619}
@@ -135,7 +135,7 @@ function openOrder(){
 async function submitOrder(){
   const v=i=>$("#"+i).value.trim();if(!cart.length||!v("nm")||v("ph").length<9)return toast(tr("errfill"));
   const id=crypto.randomUUID(),items=cart.map(g=>({order_id:id,goat_id:g,price_tzs:pr(goats.find(x=>x.id==g))}));
-  const o={id,customer_name:v("nm"),phone:v("ph"),location:v("lc"),delivery_method:v("dm"),package_id:v("pk")||null,event_date:v("ed")||null,payment_plan:"full",total_tzs:total(),note:v("nt")};
+  const o={id,customer_name:v("nm"),phone:v("ph"),location:v("lc"),delivery_method:v("dm"),package_id:v("pk")||null,event_date:v("ed")||null,payment_plan:"full",total_tzs:total(),note:"["+cart.map(c=>(goats.find(x=>x.id==c)||{}).tag_number).join(", ")+"] "+v("nt")};
   const q=JSON.parse(localStorage.queue||"[]");q.push({o,items});localStorage.queue=JSON.stringify(q);
   cart=[];render();closeS("ord");await flush();
 }
