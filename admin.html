@@ -149,9 +149,9 @@ $("#pw").addEventListener("keydown",e=>{if(e.key=="Enter")login()});
 async function login(){msg("");const r=await sb.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});if(r.error)return msg(tr("loginfail")+r.error.message);enter()}
 async function out(){await sb.auth.signOut();location.reload()}
 async function enter(){const u=(await sb.auth.getUser()).data.user;window.ME=u&&u.email;const r=await sb.from("admins").select("email");if(r.error||!r.data||!r.data.length){const x=await sb.rpc("is_admin");if(x.data!==true){const d=(r.error?r.error.message:"rows 0")+" | rpc: "+(x.error?x.error.message:x.data)+" | "+(u?u.email:"no user");await sb.auth.signOut();return msg(tr("notadmin")+" ["+d+"]")}}
-  $("#login").style.display="none";document.body.classList.remove("auth");$("#app").style.display="block";go("dash")}
+  $("#login").style.display="none";document.body.classList.remove("auth");$("#app").style.display="block";history.replaceState({t:"dash"},"");go("dash")}
 async function bell(){const r=await sb.from("orders").select("id",{count:"exact",head:true}).eq("status","new");const c=r.count||0,b=$("#bell");b.style.display=c?"inline-block":"none";b.textContent=c+" "+tr("bellt")}
-function go(t){tab=t;msg("");const T=[["dash","t_dash"],["goats","t_goats"],["orders","t_orders"],["cust","t_cust"],["packs","t_packs"],["diary","t_diary"],["rep","t_rep"]];
+function go(t){if(!window._pop&&tab!=t)history.pushState({t},"");tab=t;msg("");const T=[["dash","t_dash"],["goats","t_goats"],["orders","t_orders"],["cust","t_cust"],["packs","t_packs"],["diary","t_diary"],["rep","t_rep"]];
   $("#tabs").innerHTML=T.map(x=>`<button class="b ${x[0]==t?"on":""}" onclick="go('${x[0]}')">${tr(x[1])}</button>`).join("");bell();
   ({dash:vDash,goats:vGoats,orders:vOrders,cust:vCust,packs:vPacks,diary:vDiary,rep:vRep})[t]()}
 function mon(iso){return String(iso).slice(0,7)}
@@ -167,7 +167,7 @@ async function vDash(){
 async function vGoats(){
   const {data}=await sb.from("goats").select("*").order("created_at",{ascending:false});
   $("#view").innerHTML=`<details><summary>${tr("add")}</summary><div class="card">
-  <label>${tr("tag")}</label><input id="gt"><label>${tr("name")}</label><input id="gn"><label>${tr("breed")}</label><input id="gb">
+  <label>${tr("tag")}</label><input id="gt"><label>${tr("name")}</label><input id="gn" list="gnames"><datalist id="gnames">${[...new Set((data||[]).map(g=>g.name).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist><label>${tr("breed")}</label><select id="gb" onchange="$('#gbo').style.display=this.value=='__o'?'block':'none'">${BR.map(b=>`<option>${b}</option>`).join("")}<option value="__o">${tr("c_other")}</option></select><input id="gbo" style="display:none" placeholder="${tr("breed")}">
   <label>${tr("sex")}</label><select id="gs"><option value="Male">${tr("male")}</option><option value="Female">${tr("female")}</option></select><label>${tr("birth")}</label><input id="gd" type="date">
   <label>${tr("kg")}</label><input id="gw" type="number"><label>${tr("price")}</label><input id="gp" type="number"><label>${tr("offer")}</label><input id="go" type="number">
   <label>${tr("health")}</label><textarea id="gh" rows="2"></textarea><label>${tr("video")}</label><input id="gv"><label>${tr("photos")}</label><input id="gf" type="file" accept="image/*" multiple>
@@ -181,7 +181,7 @@ async function saveGoat(){try{await saveGoat2()}catch(e){msg("Error: "+(e.messag
 async function saveGoat2(){
   const t=$("#gt").value.trim();if(!t||!$("#gp").value)return msg(tr("need"));msg(tr("saving"));const urls=[],fs=[...$("#gf").files];
   for(let i=0;i<fs.length;i++){const p=`${t}/${Date.now()}-${i}.jpg`,u=await sb.storage.from("goat-photos").upload(p,await shrink(fs[i]),{contentType:"image/jpeg"});if(u.error)return msg(u.error.message);urls.push(sb.storage.from("goat-photos").getPublicUrl(p).data.publicUrl)}
-  const r=await sb.from("goats").insert({tag_number:t,name:$("#gn").value,breed:$("#gb").value,sex:$("#gs").value,birth_date:$("#gd").value||null,weight_kg:n($("#gw").value),price_tzs:+$("#gp").value,offer_price_tzs:n($("#go").value),health_notes:$("#gh").value,video_url:$("#gv").value||null,vaccinated:$("#gc").checked,featured:$("#gx").checked,photos:urls});
+  const r=await sb.from("goats").insert({tag_number:t,name:$("#gn").value,breed:$("#gb").value=="__o"?$("#gbo").value.trim():$("#gb").value,sex:$("#gs").value,birth_date:$("#gd").value||null,weight_kg:n($("#gw").value),price_tzs:+$("#gp").value,offer_price_tzs:n($("#go").value),health_notes:$("#gh").value,video_url:$("#gv").value||null,vaccinated:$("#gc").checked,featured:$("#gx").checked,photos:urls});
   if(r.error)return msg(r.error.message);go("goats");msg(tr("saved"))}
 async function upd(id,o){const r=await sb.from("goats").update(o).eq("id",id);msg(r.error?r.error.message:tr("upd"))}
 async function offer(id){const v=prompt(tr("offerq"));if(v===null)return;await upd(id,{offer_price_tzs:n(v)});vGoats()}
@@ -190,7 +190,7 @@ async function del(id){if(!confirm(tr("delq")))return;const r=await sb.from("goa
 async function vOrders(){
   const {data,error}=await sb.from("orders").select("*,order_items(price_tzs,goats(tag_number,name)),payments(amount_tzs)").order("created_at",{ascending:false});if(error)return msg(error.message);
   $("#view").innerHTML=(data||[]).map(o=>{const pd=(o.payments||[]).reduce((s,p)=>s+ +p.amount_tzs,0),ph=o.phone.replace(/\D/g,"").replace(/^0/,"255");
-  return `<div class="card"><b>${esc(o.customer_name)}</b> <span class="m">${new Date(o.created_at).toLocaleString()}</span><br><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> &middot; <a href="https://wa.me/${ph}" target="_blank">WhatsApp</a><br><span class="m">${esc(o.location||"")} &middot; ${esc(o.delivery_method)} ${o.event_date?"&middot; "+o.event_date:""}</span>
+  return `<div class="card"><b>${esc(o.customer_name)}</b> <span class="m">${new Date(o.created_at).toLocaleString()}</span><br><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> &middot; <a href="https://wa.me/${ph}" target="_blank">WhatsApp</a><br><span class="m">${esc(o.region?o.region+", ":"")}${esc(o.location||"")} &middot; ${esc(o.delivery_method)} ${o.event_date?"&middot; "+o.event_date:""}</span>
   <p>${(o.order_items||[]).map(i=>esc(i.goats?.tag_number)+" "+esc(i.goats?.name||"")).join(", ")}</p>${o.note?`<p class="m">${esc(o.note)}</p>`:""}<b>${tr("total")} ${tzs(o.total_tzs)}</b> &middot; ${tr("paid")} ${tzs(pd)}
   <div class="row"><select onchange="setO('${o.id}',this.value)">${["new","confirmed","paid","delivered","cancelled"].map(s=>`<option value="${s}" ${o.status==s?"selected":""}>${tr("s_"+s)}</option>`).join("")}</select><button class="b" onclick="pay('${o.id}',${+o.total_tzs||0},${pd})">${tr("recpay")}</button></div></div>`}).join("")||`<p class="m">${tr("noord")}</p>`}
 async function setO(id,s){const r=await sb.from("orders").update({status:s}).eq("id",id);msg(r.error?r.error.message:tr("upd"));bell()}
@@ -212,7 +212,7 @@ async function vRep(){
   const [o,p,d]=await Promise.all([sb.from("orders").select("created_at,status"),sb.from("payments").select("amount_tzs,paid_on"),sb.from("diary").select("entry_date,amount_tzs").eq("category","expense")]);const ms=months().reverse();
   const inc=m=>(p.data||[]).filter(x=>mon(x.paid_on)==m).reduce((s,x)=>s+ +x.amount_tzs,0),exp=m=>(d.data||[]).filter(x=>mon(x.entry_date)==m).reduce((s,x)=>s+ +(x.amount_tzs||0),0);
   $("#view").innerHTML=`<div class="card" style="overflow-x:auto"><table><tr><th>${tr("month")}</th><th>${tr("pay")}</th><th>${tr("exp")}</th><th>${tr("profit")}</th><th>${tr("ordn")}</th></tr>${ms.map(m=>`<tr><td>${m}</td><td>${tzs(inc(m))}</td><td>${tzs(exp(m))}</td><td class="g">${tzs(inc(m)-exp(m))}</td><td>${(o.data||[]).filter(x=>mon(x.created_at)==m).length}</td></tr>`).join("")}</table></div>`}
-const CATS=["reminder","health","expense","sale","task","other"];window.DI={};
+const BR=["Kienyeji","Pacha","Boer","Kalahari Red","Galla","Saanen","Toggenburg","Mchanganyiko"];const CATS=["reminder","health","expense","sale","task","other"];window.DI={};
 function team(){return CFG.TEAM&&CFG.TEAM.length?CFG.TEAM:[{n:"WhatsApp",p:CFG.WHATSAPP}]}
 function fmt(e){return "ALFRED DAYARI\n"+e.entry_date+" - "+tr("c_"+e.category)+(e.goat_tag?" - "+e.goat_tag:"")+(e.amount_tzs?" - "+tzs(e.amount_tzs):"")+"\n"+e.note}
 function wa(txt){const p=$("#wto")?$("#wto").value:"";localStorage.wto=p;window.open("https://wa.me/"+p+"?text="+encodeURIComponent(txt),"_blank")}
@@ -227,5 +227,6 @@ async function vDiary(){
   ${(data||[]).map(e=>`<div class="card"><span class="m">${e.entry_date} &middot; ${tr("c_"+e.category)}</span>${e.goat_tag?` &middot; <b class="g">${esc(e.goat_tag)}</b>`:""}${e.amount_tzs?` &middot; <b class="g">${tzs(e.amount_tzs)}</b>`:""}<p style="margin:6px 0">${esc(e.note)}</p><div class="row"><button class="b" onclick="waE('${e.id}')">${tr("d_wa")}</button><button class="b r" onclick="delD('${e.id}')">${tr("del")}</button></div></div>`).join("")||`<p class="m">${tr("d_none")}</p>`}`}
 async function saveDiary(){const t=$("#dn").value.trim();if(!t)return msg(tr("need"));const r=await sb.from("diary").insert({entry_date:$("#dd").value||null,category:$("#dc").value,note:t,goat_tag:$("#dt").value.trim()||null,amount_tzs:n($("#da").value),created_by:window.ME||null});r.error?msg(r.error.message):(msg(tr("saved")),vDiary())}
 async function delD(id){if(confirm(tr("delq"))){await sb.from("diary").delete().eq("id",id);vDiary()}}
+addEventListener("popstate",e=>{if(e.state&&e.state.t&&$("#app").style.display!="none"){window._pop=1;go(e.state.t);window._pop=0}});
 lang();sb.auth.getSession().then(r=>{if(r.data.session)enter()});
 </script></body></html>
