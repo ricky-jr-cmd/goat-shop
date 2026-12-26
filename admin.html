@@ -116,7 +116,28 @@ hide|Ficha|Hide
 show|Onyesha|Show
 month|Mwezi|Month
 pay|Malipo|Payments
-bellt|oda mpya|new orders`;
+bellt|oda mpya|new orders
+t_diary|Dayari|Diary
+d_add|+ Andika kwenye dayari|+ Write in diary
+d_date|Tarehe|Date
+d_cat|Aina|Category
+d_note|Maelezo|Note
+d_tag|Namba ya mbuzi (si lazima)|Goat tag (optional)
+d_amt|Kiasi TSh (si lazima)|Amount TSh (optional)
+d_none|Hakuna maandishi bado.|No entries yet.
+d_wa|WhatsApp|WhatsApp
+d_to|Tuma kwa:|Send to:
+d_any|Mtu au kikundi chochote|Any contact or group
+d_today|Tuma muhtasari wa leo|Send today's summary
+d_nothing|Hakuna maandishi ya leo.|No entries for today.
+c_reminder|Kumbusho|Reminder
+c_health|Afya|Health
+c_expense|Gharama|Expense
+c_sale|Mauzo|Sale
+c_task|Kazi|Task
+c_other|Nyingine|Other
+exp|Gharama|Expenses
+profit|Faida|Profit`;
 const I={sw:{},en:{}};D.split("\n").forEach(l=>{const[k,a,b]=l.split("|");I.sw[k]=a;I.en[k]=b});
 let L=localStorage.lang||"sw",tab="dash";const tr=k=>I[L][k]||k,tzs=n=>"TSh "+Number(n||0).toLocaleString(),n=v=>v===""||v==null?null:+v;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -127,12 +148,12 @@ function tog(){const i=$("#pw"),h=i.type=="password";i.type=h?"text":"password";
 $("#pw").addEventListener("keydown",e=>{if(e.key=="Enter")login()});
 async function login(){msg("");const r=await sb.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});if(r.error)return msg(tr("loginfail")+r.error.message);enter()}
 async function out(){await sb.auth.signOut();location.reload()}
-async function enter(){const u=(await sb.auth.getUser()).data.user,r=await sb.from("admins").select("email");if(r.error||!r.data||!r.data.length){const x=await sb.rpc("is_admin");if(x.data!==true){const d=(r.error?r.error.message:"rows 0")+" | rpc: "+(x.error?x.error.message:x.data)+" | "+(u?u.email:"no user");await sb.auth.signOut();return msg(tr("notadmin")+" ["+d+"]")}}
+async function enter(){const u=(await sb.auth.getUser()).data.user;window.ME=u&&u.email;const r=await sb.from("admins").select("email");if(r.error||!r.data||!r.data.length){const x=await sb.rpc("is_admin");if(x.data!==true){const d=(r.error?r.error.message:"rows 0")+" | rpc: "+(x.error?x.error.message:x.data)+" | "+(u?u.email:"no user");await sb.auth.signOut();return msg(tr("notadmin")+" ["+d+"]")}}
   $("#login").style.display="none";document.body.classList.remove("auth");$("#app").style.display="block";go("dash")}
 async function bell(){const r=await sb.from("orders").select("id",{count:"exact",head:true}).eq("status","new");const c=r.count||0,b=$("#bell");b.style.display=c?"inline-block":"none";b.textContent=c+" "+tr("bellt")}
-function go(t){tab=t;msg("");const T=[["dash","t_dash"],["goats","t_goats"],["orders","t_orders"],["cust","t_cust"],["packs","t_packs"],["rep","t_rep"]];
+function go(t){tab=t;msg("");const T=[["dash","t_dash"],["goats","t_goats"],["orders","t_orders"],["cust","t_cust"],["packs","t_packs"],["diary","t_diary"],["rep","t_rep"]];
   $("#tabs").innerHTML=T.map(x=>`<button class="b ${x[0]==t?"on":""}" onclick="go('${x[0]}')">${tr(x[1])}</button>`).join("");bell();
-  ({dash:vDash,goats:vGoats,orders:vOrders,cust:vCust,packs:vPacks,rep:vRep})[t]()}
+  ({dash:vDash,goats:vGoats,orders:vOrders,cust:vCust,packs:vPacks,diary:vDiary,rep:vRep})[t]()}
 function mon(iso){return String(iso).slice(0,7)}
 function months(){const a=[],d=new Date();for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);a.push(x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0"))}return a}
 async function vDash(){
@@ -188,7 +209,23 @@ async function savePack(){if(!$("#pt").value)return msg(tr("need"));const r=awai
 async function togP(id,a){await sb.from("packages").update({active:a}).eq("id",id);vPacks()}
 async function delP(id){if(confirm(tr("delq"))){await sb.from("packages").delete().eq("id",id);vPacks()}}
 async function vRep(){
-  const [o,p]=await Promise.all([sb.from("orders").select("created_at,status"),sb.from("payments").select("amount_tzs,paid_on")]);const ms=months().reverse();
-  $("#view").innerHTML=`<div class="card"><table><tr><th>${tr("month")}</th><th>${tr("pay")}</th><th>${tr("ordn")}</th></tr>${ms.map(m=>`<tr><td>${m}</td><td>${tzs((p.data||[]).filter(x=>mon(x.paid_on)==m).reduce((s,x)=>s+ +x.amount_tzs,0))}</td><td>${(o.data||[]).filter(x=>mon(x.created_at)==m).length}</td></tr>`).join("")}</table></div>`}
+  const [o,p,d]=await Promise.all([sb.from("orders").select("created_at,status"),sb.from("payments").select("amount_tzs,paid_on"),sb.from("diary").select("entry_date,amount_tzs").eq("category","expense")]);const ms=months().reverse();
+  const inc=m=>(p.data||[]).filter(x=>mon(x.paid_on)==m).reduce((s,x)=>s+ +x.amount_tzs,0),exp=m=>(d.data||[]).filter(x=>mon(x.entry_date)==m).reduce((s,x)=>s+ +(x.amount_tzs||0),0);
+  $("#view").innerHTML=`<div class="card" style="overflow-x:auto"><table><tr><th>${tr("month")}</th><th>${tr("pay")}</th><th>${tr("exp")}</th><th>${tr("profit")}</th><th>${tr("ordn")}</th></tr>${ms.map(m=>`<tr><td>${m}</td><td>${tzs(inc(m))}</td><td>${tzs(exp(m))}</td><td class="g">${tzs(inc(m)-exp(m))}</td><td>${(o.data||[]).filter(x=>mon(x.created_at)==m).length}</td></tr>`).join("")}</table></div>`}
+const CATS=["reminder","health","expense","sale","task","other"];window.DI={};
+function team(){return CFG.TEAM&&CFG.TEAM.length?CFG.TEAM:[{n:"WhatsApp",p:CFG.WHATSAPP}]}
+function fmt(e){return "ALFRED DAYARI\n"+e.entry_date+" - "+tr("c_"+e.category)+(e.goat_tag?" - "+e.goat_tag:"")+(e.amount_tzs?" - "+tzs(e.amount_tzs):"")+"\n"+e.note}
+function wa(txt){const p=$("#wto")?$("#wto").value:"";localStorage.wto=p;window.open("https://wa.me/"+p+"?text="+encodeURIComponent(txt),"_blank")}
+function waE(id){wa(fmt(DI[id]))}
+function sendToday(){const t=new Date().toISOString().slice(0,10),a=Object.values(DI).filter(e=>e.entry_date==t);if(!a.length)return msg(tr("d_nothing"));wa(a.map(fmt).join("\n\n"))}
+async function vDiary(){
+  const {data,error}=await sb.from("diary").select("*").order("entry_date",{ascending:false}).order("created_at",{ascending:false}).limit(100);if(error)return msg(error.message);
+  DI={};(data||[]).forEach(e=>DI[e.id]=e);const sel=localStorage.wto;
+  $("#view").innerHTML=`<details><summary>${tr("d_add")}</summary><div class="card"><label>${tr("d_date")}</label><input id="dd" type="date" value="${new Date().toISOString().slice(0,10)}"><label>${tr("d_cat")}</label><select id="dc">${CATS.map(c=>`<option value="${c}">${tr("c_"+c)}</option>`).join("")}</select>
+  <label>${tr("d_note")}</label><textarea id="dn" rows="3"></textarea><label>${tr("d_tag")}</label><input id="dt"><label>${tr("d_amt")}</label><input id="da" type="number"><button class="b p" onclick="saveDiary()">${tr("save")}</button></div></details>
+  <div class="card"><label>${tr("d_to")}</label><select id="wto">${team().map(t=>`<option value="${esc(t.p)}" ${t.p==sel?"selected":""}>${esc(t.n)}</option>`).join("")}<option value="" ${sel===""?"selected":""}>${tr("d_any")}</option></select><button class="b p" onclick="sendToday()">${tr("d_today")}</button></div>
+  ${(data||[]).map(e=>`<div class="card"><span class="m">${e.entry_date} &middot; ${tr("c_"+e.category)}</span>${e.goat_tag?` &middot; <b class="g">${esc(e.goat_tag)}</b>`:""}${e.amount_tzs?` &middot; <b class="g">${tzs(e.amount_tzs)}</b>`:""}<p style="margin:6px 0">${esc(e.note)}</p><div class="row"><button class="b" onclick="waE('${e.id}')">${tr("d_wa")}</button><button class="b r" onclick="delD('${e.id}')">${tr("del")}</button></div></div>`).join("")||`<p class="m">${tr("d_none")}</p>`}`}
+async function saveDiary(){const t=$("#dn").value.trim();if(!t)return msg(tr("need"));const r=await sb.from("diary").insert({entry_date:$("#dd").value||null,category:$("#dc").value,note:t,goat_tag:$("#dt").value.trim()||null,amount_tzs:n($("#da").value),created_by:window.ME||null});r.error?msg(r.error.message):(msg(tr("saved")),vDiary())}
+async function delD(id){if(confirm(tr("delq"))){await sb.from("diary").delete().eq("id",id);vDiary()}}
 lang();sb.auth.getSession().then(r=>{if(r.data.session)enter()});
 </script></body></html>
